@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jev-invoice-classify"
+version = "0.1.0"
+description = "High-throughput document classification and agent routing with Jev"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "openai>=1.0.0",
+  "pyarrow>=25.0.0",
+  "typesafe-sdk>=0.7.0",
+]
+
+[project.scripts]
+jev-benchmark = "jev_invoice_classify.cli.single:main"
+jev-batch-benchmark = "jev_invoice_classify.cli.batch:main"
+jev-openai-benchmark = "jev_invoice_classify.cli.openai:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

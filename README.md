@@ -64,13 +64,31 @@ flowchart LR
 ```text
 .
 ├── README.md
+├── pyproject.toml
 ├── requirements.txt
+├── src/jev_invoice_classify/
+│   ├── constants.py             # Taxonomy, routes, models, and prices
+│   ├── models.py                # Normalized document record
+│   ├── routing.py               # Confidence-gated route selection
+│   ├── datasets/                # Parquet readers and balanced sampling
+│   ├── providers/               # Jev and OpenAI request adapters
+│   ├── resilience/              # Rate limiting and retry decisions
+│   ├── storage/                 # Append-only JSONL checkpoints
+│   ├── reporting/               # Metrics, cost, and summary contracts
+│   ├── pipelines/               # Single, batch, and comparison workflows
+│   └── cli/                     # Command-line entry points
+├── tests/                       # Offline regression suite
 └── tools/
     └── jev-invoice-benchmark/
-        ├── benchmark.py          # Dataset readers and single-request runner
-        ├── batch_benchmark.py     # Queue, batching, retries, checkpoints
-        └── openai_benchmark.py    # Comparative LLM pilot runner
+        ├── benchmark.py          # Compatible single-run launcher
+        ├── batch_benchmark.py    # Compatible batch launcher
+        └── openai_benchmark.py   # Compatible comparison launcher
 ```
+
+The package follows the runtime flow: datasets normalize records, providers make
+typed model calls, pipelines coordinate work, resilience controls pressure and
+failures, storage persists checkpoints, and reporting derives aggregate results.
+The launchers under `tools/` preserve the original command paths.
 
 ## Documents used
 
@@ -132,8 +150,8 @@ The full corpus was processed with Jev using `jev-latest`.
 | Invoice Reconciliation Agent | 28,163 | 70.94% |
 | Receipt Verification Agent | 9,082 | 22.88% |
 | Exception Review Agent | 2,086 | 5.25% |
-| Debit Note Agent | 355 | 0.89% |
-| Credit Note Agent | 14 | 0.04% |
+| Credit Note Agent | 355 | 0.89% |
+| Debit Note Agent | 14 | 0.04% |
 
 ### Source-level results
 
@@ -206,7 +224,7 @@ The current checkpoint format is append-only JSONL. The same event shape can be 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e .
 ```
 
 Set the TypeSafe key in the environment:
@@ -218,7 +236,7 @@ export TYPESAFE_API_KEY="..."
 ### Run a 1,000-document validation
 
 ```bash
-python tools/jev-invoice-benchmark/batch_benchmark.py \
+jev-batch-benchmark \
   --data-root datasets/jev-invoices \
   --output-dir datasets/jev-invoices/runs/batch-pilot-1000 \
   --limit 1000 \
@@ -238,7 +256,7 @@ python tools/jev-invoice-benchmark/batch_benchmark.py \
 Remove `--limit` to process the full available corpus:
 
 ```bash
-python tools/jev-invoice-benchmark/batch_benchmark.py \
+jev-batch-benchmark \
   --data-root datasets/jev-invoices \
   --output-dir datasets/jev-invoices/runs/full-run \
   --batch-size 10 \
@@ -259,11 +277,17 @@ The optional OpenAI runner uses `OPENAI_API_KEY` and sends one document per requ
 
 ```bash
 export OPENAI_API_KEY="..."
-python tools/jev-invoice-benchmark/openai_benchmark.py \
+jev-openai-benchmark \
   --data-root datasets/jev-invoices \
   --output-dir datasets/jev-invoices/runs/openai-pilot \
   --limit 10 \
   --concurrency 5
+```
+
+Run the offline regression suite with:
+
+```bash
+python -m unittest discover -v
 ```
 
 ## Cost model
