@@ -1,0 +1,29 @@
+# Local and generated files
+node_modules/
+.next/
+.jev-venv/
+.venv/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+.env*
+!.env.example
+
+# Local data and generated benchmark artifacts
+datasets/
+reports/
+
+# Local application shell
+app/
+components/
+i18n/
+lib/
+messages/
+next.config.mjs
+next-env.d.ts
+package.json
+pnpm-lock.yaml
+postcss.config.mjs
+proxy.ts
+tsconfig.json
+eslint.config.mjs
