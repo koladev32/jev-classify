@@ -70,6 +70,9 @@ flowchart LR
 │   ├── constants.py             # Taxonomy, routes, models, and prices
 │   ├── models.py                # Normalized document record
 │   ├── routing.py               # Confidence-gated route selection
+│   ├── questions.py             # TypeSafe Choice questions sent to Jev
+│   ├── metrics.py               # Percentile, count, and latency helpers
+│   ├── time.py                  # Timestamps for persisted events
 │   ├── datasets/                # Parquet readers and balanced sampling
 │   ├── providers/               # Jev and OpenAI request adapters
 │   ├── resilience/              # Rate limiting and retry decisions
@@ -221,6 +224,8 @@ The current checkpoint format is append-only JSONL. The same event shape can be 
 
 ### Install
 
+Requires Python 3.11 or newer.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -270,6 +275,32 @@ jev-batch-benchmark \
 ```
 
 Rerun the same command and output directory to resume from completed batches.
+
+### Single-document runner
+
+`jev-benchmark` sends one document per request. It writes `results.jsonl` and
+`summary.json`, and also resumes from an existing output directory:
+
+```bash
+jev-benchmark \
+  --data-root datasets/jev-invoices \
+  --output-dir datasets/jev-invoices/runs/single-pilot \
+  --limit 100 \
+  --concurrency 5
+```
+
+Add `--review-threshold <0-1>` to send documents below that confidence to the
+Exception Review Agent.
+
+### Without installing
+
+The original script paths still work from a checkout, without `pip install -e .`:
+
+```bash
+python tools/jev-invoice-benchmark/benchmark.py --help
+python tools/jev-invoice-benchmark/batch_benchmark.py --help
+python tools/jev-invoice-benchmark/openai_benchmark.py --help
+```
 
 ### Comparative OpenAI pilot
 
